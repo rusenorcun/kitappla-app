@@ -61,6 +61,8 @@ import com.kitappla.app.data.dto.RequestDto
 import com.kitappla.app.data.dto.RequestStatus
 import com.kitappla.app.data.dto.TransferRules
 import com.kitappla.app.data.repo.resolveCoverUrl
+import com.kitappla.app.ui.screens.common.ConfirmationDialog
+import com.kitappla.app.ui.screens.common.Confirmation
 import com.kitappla.app.ui.screens.common.ConfirmNoShowDialog
 import com.kitappla.app.ui.screens.common.ActionButtonsRow
 import com.kitappla.app.ui.screens.common.ArrangeMeetingDialog
@@ -121,6 +123,8 @@ fun KarsiladiklarimContent(
     onRetry: () -> Unit,
 ) {
     var arrangeDialogRequestId by remember { mutableStateOf<Long?>(null) }
+    var confirmation by remember { mutableStateOf<Confirmation?>(null) }
+    ConfirmationDialog(confirmation, onDismiss = { confirmation = null })
     var noShowRequestId by remember { mutableStateOf<Long?>(null) }
     noShowRequestId?.let { id ->
         ConfirmNoShowDialog(
@@ -285,7 +289,13 @@ fun KarsiladiklarimContent(
 
                                     if (TransferRules.canCancelFulfillment(item.status)) {
                                         OutlinedButton(
-                                            onClick = { onCancelFulfillment(item.id) },
+                                            onClick = {
+                                                confirmation = Confirmation(
+                                                    "Karşılamadan vazgeç",
+                                                    "Bu isteği karşılamaktan vazgeçmek istediğinden emin misin? İstek yeniden açık duruma gelir.",
+                                                    "Vazgeç",
+                                                ) { onCancelFulfillment(item.id) }
+                                            },
                                             colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
                                             contentPadding = CompactButtonPadding,
                                             modifier = Modifier.weight(0.8f),

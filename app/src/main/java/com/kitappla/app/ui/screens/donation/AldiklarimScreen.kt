@@ -63,6 +63,8 @@ import com.kitappla.app.data.dto.MyClaimDto
 import com.kitappla.app.data.dto.PickupPointDto
 import com.kitappla.app.data.dto.TransferRules
 import com.kitappla.app.data.repo.resolveCoverUrl
+import com.kitappla.app.ui.screens.common.ConfirmationDialog
+import com.kitappla.app.ui.screens.common.Confirmation
 import com.kitappla.app.ui.screens.common.ConfirmNoShowDialog
 import com.kitappla.app.ui.screens.common.ActionButtonsRow
 import com.kitappla.app.ui.screens.common.ArrangeMeetingDialog
@@ -131,6 +133,8 @@ fun AldiklarimContent(
     onRetry: () -> Unit,
 ) {
     var thankDialogClaimId by remember { mutableStateOf<Long?>(null) }
+    var confirmation by remember { mutableStateOf<Confirmation?>(null) }
+    ConfirmationDialog(confirmation, onDismiss = { confirmation = null })
     var noShowClaimId by remember { mutableStateOf<Long?>(null) }
     noShowClaimId?.let { id ->
         ConfirmNoShowDialog(
@@ -332,7 +336,13 @@ fun AldiklarimContent(
 
                                     if (TransferRules.canCancelClaim(item.status)) {
                                         OutlinedButton(
-                                            onClick = { onCancel(item.id) },
+                                            onClick = {
+                                                confirmation = Confirmation(
+                                                    "Talebi iptal et",
+                                                    "Bu kitabı almaktan vazgeçmek istediğinden emin misin? Kitap yeniden başkalarına açılır.",
+                                                    "İptal et",
+                                                ) { onCancel(item.id) }
+                                            },
                                             colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
                                             contentPadding = CompactButtonPadding,
                                             modifier = Modifier.weight(0.8f),

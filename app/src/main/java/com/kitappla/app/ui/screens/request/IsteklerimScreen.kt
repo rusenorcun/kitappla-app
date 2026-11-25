@@ -63,6 +63,8 @@ import com.kitappla.app.data.dto.RequestDto
 import com.kitappla.app.data.dto.RequestStatus
 import com.kitappla.app.data.dto.TransferRules
 import com.kitappla.app.data.repo.resolveCoverUrl
+import com.kitappla.app.ui.screens.common.ConfirmationDialog
+import com.kitappla.app.ui.screens.common.Confirmation
 import com.kitappla.app.ui.screens.common.ConfirmNoShowDialog
 import com.kitappla.app.ui.screens.common.ActionButtonsRow
 import com.kitappla.app.ui.screens.common.ArrangeMeetingDialog
@@ -131,6 +133,8 @@ fun IsteklerimContent(
 ) {
     var arrangeDialogRequestId by remember { mutableStateOf<Long?>(null) }
     var thankDialogRequestId by remember { mutableStateOf<Long?>(null) }
+    var confirmation by remember { mutableStateOf<Confirmation?>(null) }
+    ConfirmationDialog(confirmation, onDismiss = { confirmation = null })
     var noShowRequestId by remember { mutableStateOf<Long?>(null) }
     noShowRequestId?.let { id ->
         ConfirmNoShowDialog(
@@ -341,7 +345,13 @@ fun IsteklerimContent(
 
                                     if (TransferRules.canCancelFulfillment(item.status)) {
                                         OutlinedButton(
-                                            onClick = { onCancelFulfillment(item.id) },
+                                            onClick = {
+                                                confirmation = Confirmation(
+                                                    "Karşılamayı iptal et",
+                                                    "Bu karşılamayı iptal edip isteğini yeniden açmak istiyor musun?",
+                                                    "İptal et",
+                                                ) { onCancelFulfillment(item.id) }
+                                            },
                                             colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
                                         ) {
                                             Icon(Icons.Outlined.Close, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -352,7 +362,13 @@ fun IsteklerimContent(
 
                                     if (TransferRules.canRemoveRequest(item.status)) {
                                         OutlinedButton(
-                                            onClick = { onDelete(item.id) },
+                                            onClick = {
+                                                confirmation = Confirmation(
+                                                    "İsteği kaldır",
+                                                    "İsteğini kaldırmak istediğinden emin misin?",
+                                                    "Kaldır",
+                                                ) { onDelete(item.id) }
+                                            },
                                             colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
                                         ) {
                                             Icon(Icons.Outlined.Delete, contentDescription = null, modifier = Modifier.size(16.dp))

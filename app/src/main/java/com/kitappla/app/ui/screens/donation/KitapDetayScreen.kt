@@ -68,6 +68,8 @@ import com.kitappla.app.data.dto.EligibilityDto
 import com.kitappla.app.data.dto.PickupPointDto
 import com.kitappla.app.data.dto.isDonationClosed
 import com.kitappla.app.data.repo.resolveCoverUrl
+import com.kitappla.app.ui.screens.common.ConfirmationDialog
+import com.kitappla.app.ui.screens.common.Confirmation
 import com.kitappla.app.ui.screens.common.ActionButtonsRow
 import com.kitappla.app.ui.screens.common.AlertBox
 import com.kitappla.app.ui.screens.common.BookCover
@@ -142,6 +144,8 @@ fun KitapDetayContent(
     onRequireLogin: (() -> Unit)? = null,
 ) {
     var showReportDialog by remember { mutableStateOf(false) }
+    var confirmation by remember { mutableStateOf<Confirmation?>(null) }
+    ConfirmationDialog(confirmation, onDismiss = { confirmation = null })
 
     if (showReportDialog) {
         ReportDialog(
@@ -373,7 +377,14 @@ fun KitapDetayContent(
                             }
 
                             OutlinedButton(
-                                onClick = onDelete,
+                                onClick = {
+                                    confirmation = Confirmation(
+                                        "Bağışı sil",
+                                        "Bu bağış kalıcı olarak silinsin mi?",
+                                        "Sil",
+                                        onDelete,
+                                    )
+                                },
                                 enabled = !state.actionLoading,
                                 colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
                                 contentPadding = CompactButtonPadding,

@@ -1,5 +1,7 @@
 package com.kitappla.app.ui.screens.swap
 
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -57,6 +59,8 @@ import com.kitappla.app.data.dto.BookDto
 import com.kitappla.app.data.dto.SwapBookStatus
 import com.kitappla.app.data.dto.SwapListingDto
 import com.kitappla.app.data.repo.resolveCoverUrl
+import com.kitappla.app.ui.screens.common.ConfirmationDialog
+import com.kitappla.app.ui.screens.common.Confirmation
 import com.kitappla.app.ui.screens.common.ActionButtonsRow
 import com.kitappla.app.ui.screens.common.BookCover
 import com.kitappla.app.ui.screens.common.ButtonLabel
@@ -121,6 +125,8 @@ fun TakasKitaplarimContent(
     onRemoveBook: (Long) -> Unit,
     onRetry: () -> Unit,
 ) {
+    var confirmation by remember { mutableStateOf<Confirmation?>(null) }
+    ConfirmationDialog(confirmation, onDismiss = { confirmation = null })
     Scaffold(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
@@ -258,7 +264,13 @@ fun TakasKitaplarimContent(
                                     }
 
                                     OutlinedButton(
-                                        onClick = { onRemoveBook(item.id) },
+                                        onClick = {
+                                            confirmation = Confirmation(
+                                                "Takastan kaldır",
+                                                "Bu kitap takas ilanlarından kaldırılsın mı?",
+                                                "Kaldır",
+                                            ) { onRemoveBook(item.id) }
+                                        },
                                         colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
                                         contentPadding = CompactButtonPadding,
                                         modifier = Modifier.weight(0.7f),

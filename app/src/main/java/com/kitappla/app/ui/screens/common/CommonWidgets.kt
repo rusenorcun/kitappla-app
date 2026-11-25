@@ -848,6 +848,37 @@ fun ThankDialog(
     )
 }
 
+/** Onay bekleyen geri alınamaz işlem: [ConfirmationDialog] doluyken gösterilir, onaylanınca [action] çalışır. */
+class Confirmation(
+    val title: String,
+    val text: String,
+    val confirmLabel: String,
+    val action: () -> Unit,
+)
+
+/** Silme/iptal gibi geri alınamaz işlemler için onay penceresi (web'deki `confirm()` karşılığı). */
+@Composable
+fun ConfirmationDialog(pending: Confirmation?, onDismiss: () -> Unit) {
+    pending ?: return
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(pending.title, fontWeight = FontWeight.Bold) },
+        text = { Text(pending.text, style = MaterialTheme.typography.bodyMedium) },
+        confirmButton = {
+            Button(
+                onClick = {
+                    onDismiss()
+                    pending.action()
+                },
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
+            ) { Text(pending.confirmLabel) }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("Vazgeç") }
+        },
+    )
+}
+
 /**
  * "Gelmedi" bildirimi geri alınamaz: karşı tarafın sayacına işlenir ve süreç kapanır. Web'deki `confirm()` gibi
  * önce onay istenir; tek bir yanlış dokunuş karşı tarafı cezalandırmasın.
