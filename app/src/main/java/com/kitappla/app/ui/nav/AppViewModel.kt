@@ -43,7 +43,7 @@ class AppViewModel @Inject constructor(
         viewModelScope.launch { authRepository.restore() }
         viewModelScope.launch {
             session.collectLatest { s ->
-                _unread.value = if (s is SessionState.Member) fetchUnread() else 0L
+                _unread.value = if (s is SessionState.Member) fetchUnread() ?: 0L else 0L
             }
         }
     }
@@ -76,11 +76,12 @@ class AppViewModel @Inject constructor(
     fun refreshUnread() {
         if (session.value !is SessionState.Member || unreadJob?.isActive == true) return
         unreadJob = viewModelScope.launch {
-            val count = fetchUnread()
+            // Ağ hatasında önceki sayı korunur; 0'a düşürmek okunmamış bildirimleri gizlerdi.
+            val count = fetchUnread() ?: return@launch
             if (session.value is SessionState.Member) _unread.value = count
         }
     }
 
-    private suspend fun fetchUnread(): Long =
-        (safeApiCall { notificationApi.notifications() } as? ApiResult.Success)?.value?.unread ?: 0L
+    private suspend fun fetchUnread(): Long? =
+        (safeApiCall { notificationApi.notifications() } as? ApiResult.Success)?.value?.unread
 }
