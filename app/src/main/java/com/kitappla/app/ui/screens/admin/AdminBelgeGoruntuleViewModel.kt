@@ -61,6 +61,8 @@ class AdminBelgeGoruntuleViewModel @Inject constructor(
                         withContext(Dispatchers.Default) {
                             DocumentRenderer.render(r.value.bytes, r.value.contentType, context.cacheDir)
                         }
+                    } catch (e: kotlinx.coroutines.CancellationException) {
+                        throw e
                     } catch (e: Exception) {
                         null
                     } catch (e: OutOfMemoryError) {

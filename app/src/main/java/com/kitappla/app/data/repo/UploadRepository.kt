@@ -33,6 +33,8 @@ class UploadRepository @Inject constructor(
             safeApiCall { api.uploadFile(filePart) }
         } catch (e: OutOfMemoryError) {
             ApiResult.Failure("Görsel çok büyük; daha küçük bir görsel seçin.")
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
         } catch (e: Exception) {
             ApiResult.Failure(e.localizedMessage ?: "Görsel yüklenirken bir hata oluştu.")
         }
