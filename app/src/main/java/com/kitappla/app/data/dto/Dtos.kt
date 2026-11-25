@@ -162,6 +162,8 @@ data class MyClaimDto(
     val arrangedAt: String? = null,
     val shippedAt: String? = null,
     val deliveredAt: String? = null,
+    /** Teşekkür notu gönderildi mi (sunucu bir kez kabul eder). */
+    val thanked: Boolean = false,
 )
 
 @Serializable
@@ -201,6 +203,8 @@ data class RequestDto(
     val meeting: MeetingDto? = null,
     val conversationId: Long? = null,
     val createdAt: String? = null,
+    /** Teşekkür notu gönderildi mi (sunucu bir kez kabul eder). */
+    val thanked: Boolean = false,
 )
 
 @Serializable

@@ -312,7 +312,7 @@ fun IsteklerimContent(
                                         }
                                     }
 
-                                    if (TransferRules.canThank(item.status)) {
+                                    if (TransferRules.canThank(item.status) && !item.thanked) {
                                         Button(
                                             onClick = { thankDialogRequestId = item.id },
                                             contentPadding = CompactButtonPadding,

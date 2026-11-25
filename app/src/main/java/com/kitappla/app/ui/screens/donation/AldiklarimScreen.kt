@@ -322,7 +322,7 @@ fun AldiklarimContent(
                                         }
                                     }
 
-                                    if (TransferRules.canThank(item.status)) {
+                                    if (TransferRules.canThank(item.status) && !item.thanked) {
                                         Button(
                                             onClick = { thankDialogClaimId = item.id },
                                             contentPadding = CompactButtonPadding,
