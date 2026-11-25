@@ -8,9 +8,12 @@ import com.kitappla.app.data.dto.ChatMessageDto
 import com.kitappla.app.data.repo.MessageRepository
 import com.kitappla.app.data.repo.ReportRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -78,7 +81,42 @@ class SohbetViewModel @Inject constructor(
         }
     }
 
+    private var pollJob: Job? = null
+
+    /**
+     * Ekran görünürken karşı tarafın yeni mesajlarını sessizce çeker. Uygulamada canlı akış yok; bu olmadan
+     * sohbet açıkken gelen mesajlar ekrandan çıkıp girene kadar görünmüyordu.
+     */
+    fun startPolling() {
+        if (pollJob?.isActive == true) return
+        pollJob = viewModelScope.launch {
+            while (isActive) {
+                delay(POLL_MILLIS)
+                refreshSilently()
+            }
+        }
+    }
+
+    fun stopPolling() {
+        pollJob?.cancel()
+        pollJob = null
+    }
+
+    private suspend fun refreshSilently() {
+        val s = _state.value
+        if (s.loading || s.sending) return
+        val r = messageRepository.messages(conversationId)
+        // Gönderim sürerken gelen eski liste yeni mesajı ekrandan silmesin
+        if (r is ApiResult.Success && !_state.value.sending && r.value != _state.value.messages) {
+            _state.value = _state.value.copy(messages = r.value, error = null)
+        }
+    }
+
     fun clearActionMessage() {
         _state.value = _state.value.copy(actionMessage = null)
+    }
+
+    companion object {
+        const val POLL_MILLIS = 5_000L
     }
 }
