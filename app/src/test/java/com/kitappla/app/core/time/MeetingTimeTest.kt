@@ -39,4 +39,22 @@ class MeetingTimeTest {
         assertEquals("yarın öğlen", MeetingTime.display("yarın öğlen", istanbul))
         assertNull(MeetingTime.display("", istanbul))
     }
+
+    @Test
+    fun stampShowsLocalClockForTodayAndDateOtherwise() {
+        val now = MeetingTime.parse("2026-10-15T18:00:00Z")!!   // İstanbul 21:00
+        // Kesirli saniyeli sunucu damgası (Instant.toString) yerel saate çevrilir
+        assertEquals("14:30", MeetingTime.stamp("2026-10-15T11:30:00.123456Z", now, istanbul))
+        assertEquals("14 Eki, 09:05", MeetingTime.stamp("2026-10-14T06:05:00Z", now, istanbul))
+        assertEquals("31 Ara 2025, 23:59", MeetingTime.stamp("2025-12-31T20:59:00Z", now, istanbul))
+        // UTC'de önceki gün ama İstanbul'da aynı gün
+        assertEquals("01:15", MeetingTime.stamp("2026-10-14T22:15:00Z", now, istanbul))
+        assertEquals("10 dakika önce", MeetingTime.stamp("10 dakika önce", now, istanbul))
+        assertNull(MeetingTime.stamp(null, now, istanbul))
+    }
+
+    @Test
+    fun dayUsesLocalCalendarDay() {
+        assertEquals("16 Eki 2026", MeetingTime.day("2026-10-15T21:45:00Z", istanbul))
+    }
 }

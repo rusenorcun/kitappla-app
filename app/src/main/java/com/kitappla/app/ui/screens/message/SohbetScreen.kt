@@ -1,5 +1,6 @@
 package com.kitappla.app.ui.screens.message
 
+import com.kitappla.app.core.time.MeetingTime
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -247,7 +248,7 @@ fun SohbetContent(
                                 if (!msg.createdAt.isNullOrBlank()) {
                                     Spacer(Modifier.height(4.dp))
                                     Text(
-                                        text = msg.createdAt.takeLast(8).take(5), // hh:mm
+                                        text = MeetingTime.stamp(msg.createdAt).orEmpty(),
                                         style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp),
                                         color = textColor.copy(alpha = 0.70f),
                                         modifier = Modifier.align(Alignment.End),

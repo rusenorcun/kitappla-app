@@ -1,5 +1,6 @@
 package com.kitappla.app.ui.screens.admin
 
+import com.kitappla.app.core.time.MeetingTime
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -194,7 +195,7 @@ fun AdminSikayetDetayContent(
                                     if (!report.createdAt.isNullOrBlank()) {
                                         Spacer(Modifier.weight(1f))
                                         Text(
-                                            text = report.createdAt.take(10),
+                                            text = MeetingTime.day(report.createdAt).orEmpty(),
                                             style = MaterialTheme.typography.labelSmall,
                                             color = KoyuSoluk,
                                         )
@@ -364,7 +365,7 @@ fun AdminSikayetDetayContent(
                                                 )
                                                 if (!msg.createdAt.isNullOrBlank()) {
                                                     Text(
-                                                        text = msg.createdAt.take(16).replace("T", " "),
+                                                        text = MeetingTime.stamp(msg.createdAt).orEmpty(),
                                                         style = MaterialTheme.typography.labelSmall,
                                                         color = KoyuSoluk,
                                                     )
@@ -432,7 +433,7 @@ fun AdminSikayetDetayContent(
                                                 )
                                                 if (!msg.createdAt.isNullOrBlank()) {
                                                     Text(
-                                                        text = msg.createdAt.take(16).replace("T", " "),
+                                                        text = MeetingTime.stamp(msg.createdAt).orEmpty(),
                                                         style = MaterialTheme.typography.labelSmall,
                                                         color = KoyuSoluk,
                                                     )

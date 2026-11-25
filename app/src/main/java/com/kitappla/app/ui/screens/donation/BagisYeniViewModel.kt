@@ -65,7 +65,7 @@ class BagisYeniViewModel @Inject constructor(
         }
     }
 
-    fun updateQuantity(v: Int) { if (v in 1..99) _state.update { it.copy(quantity = v) } }
+    fun updateQuantity(v: Int) { if (v in 1..MAX_QUANTITY) _state.update { it.copy(quantity = v) } }
     fun updateTargetLevel(v: String) = _state.update { it.copy(targetLevel = v) }
     fun updateDescription(v: String) = _state.update { it.copy(description = v) }
     fun updatePointId(v: Long?) = _state.update { it.copy(pointId = v, error = null) }
@@ -107,5 +107,10 @@ class BagisYeniViewModel @Inject constructor(
                 }
             }
         }
+    }
+
+    companion object {
+        /** Sunucunun tek bağışta kabul ettiği en yüksek adet (DonationService.create). */
+        const val MAX_QUANTITY = 50
     }
 }

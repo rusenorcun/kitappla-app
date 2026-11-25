@@ -38,6 +38,30 @@ object MeetingTime {
         return SimpleDateFormat("d MMM yyyy, HH:mm", TR).apply { timeZone = zone }.format(date)
     }
 
+    /**
+     * Sohbet/bildirim zaman damgası: bugünse yalnızca "14:30", değilse "15 Eki, 14:30" (yıl farklıysa yılla).
+     * Sunucu anı UTC verir; metinden kırpmak hem yanlış saat dilimi hem kesirli saniyede bozuk çıktı veriyordu.
+     */
+    fun stamp(iso: String?, now: Date = Date(), zone: TimeZone = TimeZone.getDefault()): String? {
+        val date = parse(iso) ?: return iso?.takeIf { it.isNotBlank() }
+        val then = Calendar.getInstance(zone).apply { time = date }
+        val today = Calendar.getInstance(zone).apply { time = now }
+        val sameYear = then.get(Calendar.YEAR) == today.get(Calendar.YEAR)
+        val sameDay = sameYear && then.get(Calendar.DAY_OF_YEAR) == today.get(Calendar.DAY_OF_YEAR)
+        val pattern = when {
+            sameDay -> "HH:mm"
+            sameYear -> "d MMM, HH:mm"
+            else -> "d MMM yyyy, HH:mm"
+        }
+        return SimpleDateFormat(pattern, TR).apply { timeZone = zone }.format(date)
+    }
+
+    /** Yalnızca gün: "15 Eki 2026" (cihazın saat diliminde). Çözülemeyen değer olduğu gibi gösterilir. */
+    fun day(iso: String?, zone: TimeZone = TimeZone.getDefault()): String? {
+        val date = parse(iso) ?: return iso?.takeIf { it.isNotBlank() }
+        return SimpleDateFormat("d MMM yyyy", TR).apply { timeZone = zone }.format(date)
+    }
+
     fun displayDate(utcDayMillis: Long): String =
         SimpleDateFormat("d MMMM yyyy", TR).apply { timeZone = UTC }.format(Date(utcDayMillis))
 

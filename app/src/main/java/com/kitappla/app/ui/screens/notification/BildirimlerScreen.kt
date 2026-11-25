@@ -1,5 +1,6 @@
 package com.kitappla.app.ui.screens.notification
 
+import com.kitappla.app.core.time.MeetingTime
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -163,7 +164,7 @@ fun BildirimlerContent(
                                     if (!item.createdAt.isNullOrBlank()) {
                                         Spacer(Modifier.height(4.dp))
                                         Text(
-                                            text = item.createdAt,
+                                            text = MeetingTime.stamp(item.createdAt).orEmpty(),
                                             style = MaterialTheme.typography.bodySmall,
                                             color = KahveSoluk,
                                             fontSize = 11.sp,

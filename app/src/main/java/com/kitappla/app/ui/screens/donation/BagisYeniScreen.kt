@@ -172,7 +172,7 @@ fun BagisYeniContent(
                     )
                     FilledIconButton(
                         onClick = { onQuantityChange(state.quantity + 1) },
-                        enabled = state.quantity < 99,
+                        enabled = state.quantity < BagisYeniViewModel.MAX_QUANTITY,
                         modifier = Modifier.size(36.dp),
                     ) {
                         Icon(Icons.Outlined.Add, contentDescription = "Artır")
