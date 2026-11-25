@@ -10,6 +10,7 @@ import com.kitappla.app.data.dto.BookDto
 import com.kitappla.app.data.dto.ClaimDto
 import com.kitappla.app.data.dto.ClaimStatus
 import com.kitappla.app.data.dto.DonationStatus
+import com.kitappla.app.data.dto.MeetingDto
 import com.kitappla.app.data.dto.MyClaimDto
 import com.kitappla.app.data.dto.MyDonationDto
 import com.kitappla.app.data.dto.RequestDto
@@ -43,6 +44,9 @@ class TransferActionsScreenTest {
 
     private val book = BookDto(title = "Kitap", author = "Yazar")
 
+    /** Kaydedilmiş ve saati geçmiş buluşma: "Gelmedi" ancak bu durumda sunulur. */
+    private val pastMeeting = MeetingDto(at = "2020-01-01T10:00:00Z", arrangedAt = "2019-12-31T10:00:00Z")
+
     // ---------- Aldıklarım: kitabı alan taraf ----------
     private fun aldiklarim(status: String, onDeliver: (Long) -> Unit = {}) = rule.setContent {
         KitapplaTheme {
@@ -68,10 +72,10 @@ class TransferActionsScreenTest {
     }
 
     @Test
-    fun receiverOfAnArrangedClaimCanConfirmReceipt() {
+    fun receiverOfAnArrangedClaimCanConfirmReceiptOrCancel() {
         aldiklarim(ClaimStatus.ARRANGED)
-        assertShown("Buluşma Ayarlandı", "Teslim Aldım")
-        assertHidden("Teşekkür Et", "İptal")
+        assertShown("Buluşma Ayarlandı", "Teslim Aldım", "İptal")
+        assertHidden("Teşekkür Et")
     }
 
     @Test
@@ -97,7 +101,7 @@ class TransferActionsScreenTest {
     }
 
     // ---------- Bağışlarım: bağışçı ----------
-    private fun bagislarim(donation: String, claim: String) = rule.setContent {
+    private fun bagislarim(donation: String, claim: String, meeting: MeetingDto? = null) = rule.setContent {
         KitapplaTheme {
             Surface {
                 BagislarimContent(
@@ -106,7 +110,7 @@ class TransferActionsScreenTest {
                         items = listOf(
                             MyDonationDto(
                                 id = 1L, book = book, quantity = 1, claimed = 1, remaining = 0, status = donation,
-                                claims = listOf(ClaimDto(id = 10L, status = claim, requesterName = "Zeynep")),
+                                claims = listOf(ClaimDto(id = 10L, status = claim, requesterName = "Zeynep", meeting = meeting)),
                             )
                         ),
                     ),
@@ -119,9 +123,16 @@ class TransferActionsScreenTest {
 
     @Test
     fun donorSeesMeetingAndNoShowButNeverADeliverButton() {
-        bagislarim(DonationStatus.OPEN, ClaimStatus.ARRANGED)
+        bagislarim(DonationStatus.OPEN, ClaimStatus.ARRANGED, pastMeeting)
         assertShown("Buluşma Ayarlandı", "Buluşma", "Gelmedi", "Kapat")
         assertHidden("Teslim", "Teslim Aldım", "Yeniden Aç")
+    }
+
+    @Test
+    fun noShowIsHiddenUntilTheArrangedMeetingHasPassed() {
+        bagislarim(DonationStatus.OPEN, ClaimStatus.MATCHED)
+        assertShown("Buluşma")
+        assertHidden("Gelmedi")
     }
 
     @Test
@@ -157,7 +168,7 @@ class TransferActionsScreenTest {
     @Test
     fun aFulfilledRequestCanArrangeAMeetingButNotBeRemoved() {
         isteklerim(RequestStatus.FULFILLED)
-        assertShown("Karşılandı", "Buluşma")
+        assertShown("Karşılandı", "Buluşma", "Karşılamayı iptal et")
         assertHidden("Sil", "Teslim Aldım", "Teşekkür Et")
     }
 
@@ -176,13 +187,13 @@ class TransferActionsScreenTest {
     }
 
     // ---------- Karşıladıklarım: karşılayan (veren) ----------
-    private fun karsiladiklarim(status: String) = rule.setContent {
+    private fun karsiladiklarim(status: String, meeting: MeetingDto? = null) = rule.setContent {
         KitapplaTheme {
             Surface {
                 KarsiladiklarimContent(
                     state = KarsiladiklarimState(
                         loading = false,
-                        items = listOf(RequestDto(id = 4L, book = book, status = status, requesterName = "Canan")),
+                        items = listOf(RequestDto(id = 4L, book = book, status = status, requesterName = "Canan", meeting = meeting)),
                     ),
                     onBack = {}, onBrowseRequests = {}, onArrangeMeeting = { _, _, _, _ -> },
                     onNoShow = {}, onChat = {}, onRetry = {},
@@ -193,7 +204,7 @@ class TransferActionsScreenTest {
 
     @Test
     fun fulfillerOfAnArrangedRequestSeesMeetingAndNoShowNeverADeliverButton() {
-        karsiladiklarim(RequestStatus.ARRANGED)
+        karsiladiklarim(RequestStatus.ARRANGED, pastMeeting)
         assertShown("Buluşma Ayarlandı", "Buluşma", "Gelmedi")
         assertHidden("Teslim Ettim")
     }
