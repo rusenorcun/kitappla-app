@@ -1,5 +1,6 @@
 package com.kitappla.app.data.dto
 
+import com.kitappla.app.core.time.MeetingTime
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -27,7 +28,29 @@ class TransferRulesTest {
     fun thanksAreOnlyPossibleAfterDelivery() = only(setOf("DELIVERED")) { TransferRules.canThank(it) }
 
     @Test
-    fun aClaimCanBeCancelledOnlyWhileJustMatched() = only(setOf("MATCHED")) { TransferRules.canCancelClaim(it) }
+    fun aClaimCanBeCancelledBeforeItIsShippedOrDelivered() =
+        only(setOf("MATCHED", "ARRANGED")) { TransferRules.canCancelClaim(it) }
+
+    @Test
+    fun aFulfilmentCanBeCancelledOnlyBeforeAMeetingIsSaved() =
+        only(setOf("FULFILLED")) { TransferRules.canCancelFulfillment(it) }
+
+    private val now = MeetingTime.parse("2026-10-15T12:00:00Z")!!
+    private val past = MeetingDto(at = "2026-10-15T11:00:00Z", arrangedAt = "2026-10-14T09:00:00Z")
+    private val future = MeetingDto(at = "2026-10-15T13:00:00Z", arrangedAt = "2026-10-14T09:00:00Z")
+
+    @Test
+    fun noShowIsOfferedOnlyAfterAnArrangedMeetingHasPassed() {
+        assertTrue(TransferRules.canReportNoShow("ARRANGED", past, now))
+        assertFalse("saat gelmeden", TransferRules.canReportNoShow("ARRANGED", future, now))
+        assertFalse("buluşma yok", TransferRules.canReportNoShow("MATCHED", null, now))
+        assertFalse("kaydedilmemiş öneri", TransferRules.canReportNoShow("FULFILLED", MeetingDto(at = "2026-10-15T11:00:00Z"), now))
+        listOf("DELIVERED", "NO_SHOW", "CANCELLED", "SHIPPED", "OPEN", null).forEach {
+            assertFalse("durum=$it", TransferRules.canReportNoShow(it, past, now))
+        }
+        // Saat girilmemiş ama kaydedilmiş buluşma: sunucu bildirimi kabul eder
+        assertTrue(TransferRules.canReportNoShow("ARRANGED", MeetingDto(arrangedAt = "2026-10-14T09:00:00Z"), now))
+    }
 
     @Test
     fun onlyAnOpenRequestCanBeRemoved() = only(setOf("OPEN")) { TransferRules.canRemoveRequest(it) }

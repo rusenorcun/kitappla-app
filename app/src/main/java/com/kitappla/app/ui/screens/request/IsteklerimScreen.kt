@@ -21,6 +21,7 @@ import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Event
 import androidx.compose.material3.Button
@@ -62,6 +63,7 @@ import com.kitappla.app.data.dto.RequestDto
 import com.kitappla.app.data.dto.RequestStatus
 import com.kitappla.app.data.dto.TransferRules
 import com.kitappla.app.data.repo.resolveCoverUrl
+import com.kitappla.app.ui.screens.common.ConfirmNoShowDialog
 import com.kitappla.app.ui.screens.common.ActionButtonsRow
 import com.kitappla.app.ui.screens.common.ArrangeMeetingDialog
 import com.kitappla.app.ui.screens.common.BookCover
@@ -104,6 +106,8 @@ fun IsteklerimScreen(
         onDeliver = viewModel::deliver,
         onThank = viewModel::thank,
         onDelete = viewModel::delete,
+        onNoShow = viewModel::noShow,
+        onCancelFulfillment = viewModel::cancelFulfillment,
         onChat = onNavigateToChat,
         onRetry = viewModel::load,
     )
@@ -120,11 +124,23 @@ fun IsteklerimContent(
     onDeliver: (Long) -> Unit,
     onThank: (requestId: Long, message: String?) -> Unit,
     onDelete: (Long) -> Unit,
+    onNoShow: (Long) -> Unit = {},
+    onCancelFulfillment: (Long) -> Unit = {},
     onChat: (Long) -> Unit,
     onRetry: () -> Unit,
 ) {
     var arrangeDialogRequestId by remember { mutableStateOf<Long?>(null) }
     var thankDialogRequestId by remember { mutableStateOf<Long?>(null) }
+    var noShowRequestId by remember { mutableStateOf<Long?>(null) }
+    noShowRequestId?.let { id ->
+        ConfirmNoShowDialog(
+            onDismiss = { noShowRequestId = null },
+            onConfirm = {
+                noShowRequestId = null
+                onNoShow(id)
+            },
+        )
+    }
 
     if (arrangeDialogRequestId != null) {
         ArrangeMeetingDialog(
@@ -309,6 +325,28 @@ fun IsteklerimContent(
                                             Icon(Icons.Outlined.ChatBubbleOutline, contentDescription = null, modifier = Modifier.size(16.dp))
                                             Spacer(Modifier.width(4.dp))
                                             Text("Mesaj", fontSize = 12.sp)
+                                        }
+                                    }
+
+                                    if (TransferRules.canReportNoShow(item.status, item.meeting)) {
+                                        OutlinedButton(
+                                            onClick = { noShowRequestId = item.id },
+                                            colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                                        ) {
+                                            Icon(Icons.Outlined.Close, contentDescription = null, modifier = Modifier.size(16.dp))
+                                            Spacer(Modifier.width(4.dp))
+                                            Text("Gelmedi", fontSize = 12.sp)
+                                        }
+                                    }
+
+                                    if (TransferRules.canCancelFulfillment(item.status)) {
+                                        OutlinedButton(
+                                            onClick = { onCancelFulfillment(item.id) },
+                                            colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                                        ) {
+                                            Icon(Icons.Outlined.Close, contentDescription = null, modifier = Modifier.size(16.dp))
+                                            Spacer(Modifier.width(4.dp))
+                                            Text("Karşılamayı iptal et", fontSize = 12.sp)
                                         }
                                     }
 

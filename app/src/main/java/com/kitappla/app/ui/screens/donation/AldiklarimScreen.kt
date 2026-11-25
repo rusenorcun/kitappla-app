@@ -63,6 +63,7 @@ import com.kitappla.app.data.dto.MyClaimDto
 import com.kitappla.app.data.dto.PickupPointDto
 import com.kitappla.app.data.dto.TransferRules
 import com.kitappla.app.data.repo.resolveCoverUrl
+import com.kitappla.app.ui.screens.common.ConfirmNoShowDialog
 import com.kitappla.app.ui.screens.common.ActionButtonsRow
 import com.kitappla.app.ui.screens.common.ArrangeMeetingDialog
 import com.kitappla.app.ui.screens.common.BookCover
@@ -130,6 +131,16 @@ fun AldiklarimContent(
     onRetry: () -> Unit,
 ) {
     var thankDialogClaimId by remember { mutableStateOf<Long?>(null) }
+    var noShowClaimId by remember { mutableStateOf<Long?>(null) }
+    noShowClaimId?.let { id ->
+        ConfirmNoShowDialog(
+            onDismiss = { noShowClaimId = null },
+            onConfirm = {
+                noShowClaimId = null
+                onNoShow(id)
+            },
+        )
+    }
     var arrangeMeetingClaimId by remember { mutableStateOf<Long?>(null) }
 
     if (thankDialogClaimId != null) {
@@ -294,9 +305,9 @@ fun AldiklarimContent(
                                         }
                                     }
 
-                                    if (item.status != ClaimStatus.DELIVERED && item.status != ClaimStatus.NO_SHOW && item.status != ClaimStatus.CANCELLED && item.meeting != null && !item.meeting.at.isNullOrBlank()) {
+                                    if (TransferRules.canReportNoShow(item.status, item.meeting)) {
                                         OutlinedButton(
-                                            onClick = { onNoShow(item.id) },
+                                            onClick = { noShowClaimId = item.id },
                                             colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
                                             contentPadding = CompactButtonPadding,
                                             modifier = Modifier.weight(0.8f),

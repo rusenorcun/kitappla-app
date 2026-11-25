@@ -61,6 +61,7 @@ import com.kitappla.app.data.dto.RequestDto
 import com.kitappla.app.data.dto.RequestStatus
 import com.kitappla.app.data.dto.TransferRules
 import com.kitappla.app.data.repo.resolveCoverUrl
+import com.kitappla.app.ui.screens.common.ConfirmNoShowDialog
 import com.kitappla.app.ui.screens.common.ActionButtonsRow
 import com.kitappla.app.ui.screens.common.ArrangeMeetingDialog
 import com.kitappla.app.ui.screens.common.BookCover
@@ -100,6 +101,7 @@ fun KarsiladiklarimScreen(
         onBrowseRequests = onNavigateToRequests,
         onArrangeMeeting = viewModel::arrangeMeeting,
         onNoShow = viewModel::noShow,
+        onCancelFulfillment = viewModel::cancelFulfillment,
         onChat = onNavigateToChat,
         onRetry = viewModel::load,
     )
@@ -114,10 +116,21 @@ fun KarsiladiklarimContent(
     onBrowseRequests: () -> Unit,
     onArrangeMeeting: (requestId: Long, pointId: Long?, note: String?, at: String) -> Unit,
     onNoShow: (Long) -> Unit,
+    onCancelFulfillment: (Long) -> Unit = {},
     onChat: (Long) -> Unit,
     onRetry: () -> Unit,
 ) {
     var arrangeDialogRequestId by remember { mutableStateOf<Long?>(null) }
+    var noShowRequestId by remember { mutableStateOf<Long?>(null) }
+    noShowRequestId?.let { id ->
+        ConfirmNoShowDialog(
+            onDismiss = { noShowRequestId = null },
+            onConfirm = {
+                noShowRequestId = null
+                onNoShow(id)
+            },
+        )
+    }
 
     if (arrangeDialogRequestId != null) {
         ArrangeMeetingDialog(
@@ -256,8 +269,10 @@ fun KarsiladiklarimContent(
                                             ButtonLabel("Buluşma", fontSize = 12.sp)
                                         }
 
+                                    }
+                                    if (TransferRules.canReportNoShow(item.status, item.meeting)) {
                                         OutlinedButton(
-                                            onClick = { onNoShow(item.id) },
+                                            onClick = { noShowRequestId = item.id },
                                             colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
                                             contentPadding = CompactButtonPadding,
                                             modifier = Modifier.weight(0.8f),
@@ -265,6 +280,19 @@ fun KarsiladiklarimContent(
                                             Icon(Icons.Outlined.Close, contentDescription = null, modifier = Modifier.size(16.dp))
                                             Spacer(Modifier.width(2.dp))
                                             ButtonLabel("Gelmedi", fontSize = 11.sp)
+                                        }
+                                    }
+
+                                    if (TransferRules.canCancelFulfillment(item.status)) {
+                                        OutlinedButton(
+                                            onClick = { onCancelFulfillment(item.id) },
+                                            colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                                            contentPadding = CompactButtonPadding,
+                                            modifier = Modifier.weight(0.8f),
+                                        ) {
+                                            Icon(Icons.Outlined.Close, contentDescription = null, modifier = Modifier.size(16.dp))
+                                            Spacer(Modifier.width(2.dp))
+                                            ButtonLabel("Vazgeç", fontSize = 11.sp)
                                         }
                                     }
 

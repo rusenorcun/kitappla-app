@@ -34,6 +34,9 @@ interface RequestApi {
     @POST("api/v1/requests/{id}/fulfill")
     suspend fun fulfillRequest(@Path("id") id: Long, @Body body: FulfillBody? = null): Response<IdStatusDto>
 
+    @POST("api/v1/requests/{id}/cancel-fulfillment")
+    suspend fun cancelFulfillment(@Path("id") id: Long): Response<Unit>
+
     @POST("api/v1/requests/{id}/ship")
     suspend fun shipRequest(@Path("id") id: Long): Response<Unit>
 

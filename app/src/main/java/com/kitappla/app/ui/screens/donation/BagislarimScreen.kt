@@ -68,6 +68,7 @@ import com.kitappla.app.data.dto.PickupPointDto
 import com.kitappla.app.data.dto.TransferRules
 import com.kitappla.app.data.dto.isDonationClosed
 import com.kitappla.app.data.repo.resolveCoverUrl
+import com.kitappla.app.ui.screens.common.ConfirmNoShowDialog
 import com.kitappla.app.ui.screens.common.ActionButtonsRow
 import com.kitappla.app.ui.screens.common.ArrangeMeetingDialog
 import com.kitappla.app.ui.screens.common.BookCover
@@ -137,6 +138,16 @@ fun BagislarimContent(
     onRetry: () -> Unit,
 ) {
     var arrangeDialogClaimId by remember { mutableStateOf<Long?>(null) }
+    var noShowClaimId by remember { mutableStateOf<Long?>(null) }
+    noShowClaimId?.let { id ->
+        ConfirmNoShowDialog(
+            onDismiss = { noShowClaimId = null },
+            onConfirm = {
+                noShowClaimId = null
+                onNoShowClaim(id)
+            },
+        )
+    }
 
     if (arrangeDialogClaimId != null) {
         ArrangeMeetingDialog(
@@ -314,8 +325,10 @@ fun BagislarimContent(
                                                             ButtonLabel("Buluşma", fontSize = 11.sp)
                                                         }
 
+                                                    }
+                                                    if (TransferRules.canReportNoShow(claim.status, claim.meeting)) {
                                                         OutlinedButton(
-                                                            onClick = { onNoShowClaim(claim.id) },
+                                                            onClick = { noShowClaimId = claim.id },
                                                             modifier = Modifier.weight(1f),
                                                             colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
                                                             contentPadding = PaddingValues(horizontal = 4.dp),

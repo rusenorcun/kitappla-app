@@ -26,6 +26,7 @@ import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.VolunteerActivism
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -840,6 +841,37 @@ fun ThankDialog(
             Button(onClick = { onConfirm(message.ifBlank { null }) }) {
                 Text("Tamamla")
             }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("Vazgeç") }
+        },
+    )
+}
+
+/**
+ * "Gelmedi" bildirimi geri alınamaz: karşı tarafın sayacına işlenir ve süreç kapanır. Web'deki `confirm()` gibi
+ * önce onay istenir; tek bir yanlış dokunuş karşı tarafı cezalandırmasın.
+ */
+@Composable
+fun ConfirmNoShowDialog(
+    onDismiss: () -> Unit,
+    onConfirm: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Karşı taraf gelmedi mi?", fontWeight = FontWeight.Bold) },
+        text = {
+            Text(
+                "Karşı tarafın buluşmaya gelmediğini bildirmek üzeresin. Bu işlem geri alınamaz; karşı tarafın " +
+                    "kaydına işlenir ve süreç kapanır.",
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        },
+        confirmButton = {
+            Button(
+                onClick = onConfirm,
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
+            ) { Text("Evet, gelmedi") }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) { Text("Vazgeç") }

@@ -76,6 +76,21 @@ class KarsiladiklarimViewModel @Inject constructor(
         }
     }
 
+    /** Buluşma kaydedilmeden karşılamadan vazgeçer; istek yeniden açılır (RequestService.cancelFulfillment). */
+    fun cancelFulfillment(requestId: Long) {
+        if (_state.value.actionLoading) return
+        viewModelScope.launch {
+            _state.value = _state.value.copy(actionLoading = true)
+            when (val r = requestRepository.cancelFulfillment(requestId)) {
+                is ApiResult.Failure -> _state.value = _state.value.copy(actionLoading = false, actionMessage = r.message)
+                is ApiResult.Success -> {
+                    _state.value = _state.value.copy(actionLoading = false, actionMessage = "Karşılamadan vazgeçildi; istek yeniden açıldı.")
+                    load()
+                }
+            }
+        }
+    }
+
     fun clearActionMessage() {
         _state.value = _state.value.copy(actionMessage = null)
     }

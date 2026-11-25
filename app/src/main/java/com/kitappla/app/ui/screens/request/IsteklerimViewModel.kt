@@ -102,6 +102,36 @@ class IsteklerimViewModel @Inject constructor(
         }
     }
 
+    /** Karşılayan gelmedi: istek yeniden açılır (RequestService.noShow). */
+    fun noShow(requestId: Long) {
+        if (_state.value.actionLoading) return
+        viewModelScope.launch {
+            _state.value = _state.value.copy(actionLoading = true)
+            when (val r = requestRepository.noShow(requestId)) {
+                is ApiResult.Failure -> _state.value = _state.value.copy(actionLoading = false, actionMessage = r.message)
+                is ApiResult.Success -> {
+                    _state.value = _state.value.copy(actionLoading = false, actionMessage = "Gelinmedi bildirimin kaydedildi; isteğin yeniden açıldı.")
+                    load()
+                }
+            }
+        }
+    }
+
+    /** Buluşma kaydedilmeden karşılamadan vazgeçer; istek yeniden açılır (RequestService.cancelFulfillment). */
+    fun cancelFulfillment(requestId: Long) {
+        if (_state.value.actionLoading) return
+        viewModelScope.launch {
+            _state.value = _state.value.copy(actionLoading = true)
+            when (val r = requestRepository.cancelFulfillment(requestId)) {
+                is ApiResult.Failure -> _state.value = _state.value.copy(actionLoading = false, actionMessage = r.message)
+                is ApiResult.Success -> {
+                    _state.value = _state.value.copy(actionLoading = false, actionMessage = "Karşılama iptal edildi; isteğin yeniden açık.")
+                    load()
+                }
+            }
+        }
+    }
+
     fun clearActionMessage() {
         _state.value = _state.value.copy(actionMessage = null)
     }

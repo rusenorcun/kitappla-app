@@ -64,6 +64,8 @@ import com.kitappla.app.data.dto.OfferDto
 import com.kitappla.app.data.dto.OfferStatus
 import com.kitappla.app.data.dto.PickupPointDto
 import com.kitappla.app.data.repo.resolveCoverUrl
+import com.kitappla.app.data.dto.TransferRules
+import com.kitappla.app.ui.screens.common.ConfirmNoShowDialog
 import com.kitappla.app.ui.screens.common.ActionButtonsRow
 import com.kitappla.app.ui.screens.common.ArrangeMeetingDialog
 import com.kitappla.app.ui.screens.common.BookCover
@@ -136,6 +138,16 @@ fun TakaslarimContent(
     onRetry: () -> Unit,
 ) {
     var arrangeDialogOfferId by remember { mutableStateOf<Long?>(null) }
+    var noShowOfferId by remember { mutableStateOf<Long?>(null) }
+    noShowOfferId?.let { id ->
+        ConfirmNoShowDialog(
+            onDismiss = { noShowOfferId = null },
+            onConfirm = {
+                noShowOfferId = null
+                onNoShow(id)
+            },
+        )
+    }
 
     if (arrangeDialogOfferId != null) {
         ArrangeMeetingDialog(
@@ -386,25 +398,29 @@ fun TakaslarimContent(
                                                 ButtonLabel("Buluşma", fontSize = 12.sp)
                                             }
 
-                                            Button(
-                                                onClick = { onHandover(offer.id) },
-                                                contentPadding = CompactButtonPadding,
-                                                modifier = Modifier.weight(1f),
-                                            ) {
-                                                Icon(Icons.Outlined.Check, contentDescription = null, modifier = Modifier.size(16.dp))
-                                                Spacer(Modifier.width(4.dp))
-                                                ButtonLabel("Teslim Ettim", fontSize = 12.sp)
+                                            if (!offer.mineHandedOver && !offer.meeting?.arrangedAt.isNullOrBlank()) {
+                                                Button(
+                                                    onClick = { onHandover(offer.id) },
+                                                    contentPadding = CompactButtonPadding,
+                                                    modifier = Modifier.weight(1f),
+                                                ) {
+                                                    Icon(Icons.Outlined.Check, contentDescription = null, modifier = Modifier.size(16.dp))
+                                                    Spacer(Modifier.width(4.dp))
+                                                    ButtonLabel("Teslim Ettim", fontSize = 12.sp)
+                                                }
                                             }
 
-                                            OutlinedButton(
-                                                onClick = { onNoShow(offer.id) },
-                                                colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
-                                                contentPadding = CompactButtonPadding,
-                                                modifier = Modifier.weight(0.8f),
-                                            ) {
-                                                Icon(Icons.Outlined.Close, contentDescription = null, modifier = Modifier.size(16.dp))
-                                                Spacer(Modifier.width(2.dp))
-                                                ButtonLabel("Gelmedi", fontSize = 11.sp)
+                                            if (!offer.mineHandedOver && !offer.theirsHandedOver && TransferRules.meetingPassed(offer.meeting)) {
+                                                OutlinedButton(
+                                                    onClick = { noShowOfferId = offer.id },
+                                                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                                                    contentPadding = CompactButtonPadding,
+                                                    modifier = Modifier.weight(0.8f),
+                                                ) {
+                                                    Icon(Icons.Outlined.Close, contentDescription = null, modifier = Modifier.size(16.dp))
+                                                    Spacer(Modifier.width(2.dp))
+                                                    ButtonLabel("Gelmedi", fontSize = 11.sp)
+                                                }
                                             }
                                         }
                                     }

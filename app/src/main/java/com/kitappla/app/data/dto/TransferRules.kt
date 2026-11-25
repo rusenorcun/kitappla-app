@@ -1,5 +1,8 @@
 package com.kitappla.app.data.dto
 
+import com.kitappla.app.core.time.MeetingTime
+import java.util.Date
+
 // API durumları backend enum adlarıyla ham gelir (`ApiDtoMapper` → `name()`). Uygulamada bu metinleri yeniden
 // uydurma; aşağıdaki sabitleri kullan. Kaynak: backend `domain/` altındaki enum'lar.
 
@@ -66,8 +69,30 @@ object TransferRules {
     /** Teşekkür notu yalnızca teslim edilmiş kitap için gönderilir. */
     fun canThank(status: String?): Boolean = status == ClaimStatus.DELIVERED
 
-    /** Talep yalnızca henüz ilerlememişken (MATCHED) iptal edilebilir. */
-    fun canCancelClaim(status: String?): Boolean = status == ClaimStatus.MATCHED
+    /** Talep, kargolanmadan ya da teslim alınmadan önce (MATCHED/ARRANGED) iptal edilebilir (DonationService.cancelClaim). */
+    fun canCancelClaim(status: String?): Boolean = status == ClaimStatus.MATCHED || status == ClaimStatus.ARRANGED
+
+    /**
+     * Karşılanan istek, buluşma kaydedilmeden (FULFILLED) önce iki taraf da geri alabilir; istek yeniden açılır
+     * (RequestService.cancelFulfillment).
+     */
+    fun canCancelFulfillment(status: String?): Boolean = status == RequestStatus.FULFILLED
+
+    /** Buluşma kaydedilmiş ve saati geçmiş mi? Saat yoksa sunucu bildirimi kabul eder. */
+    fun meetingPassed(meeting: MeetingDto?, now: Date = Date()): Boolean {
+        if (meeting == null || meeting.arrangedAt.isNullOrBlank()) return false
+        val at = MeetingTime.parse(meeting.at) ?: return meeting.at.isNullOrBlank()
+        return !at.after(now)
+    }
+
+    /**
+     * "Gelmedi" yalnızca buluşma ayarlanıp saati geçtikten sonra bildirilebilir (DonationService/RequestService.noShow);
+     * düğme bundan önce gösterilirse dokunan her üye hata alıyordu.
+     */
+    fun canReportNoShow(status: String?, meeting: MeetingDto?, now: Date = Date()): Boolean = when (status) {
+        ClaimStatus.MATCHED, RequestStatus.FULFILLED, ClaimStatus.ARRANGED -> meetingPassed(meeting, now)
+        else -> false
+    }
 
     /** Yalnızca karşılanmamış (OPEN) istek kaldırılabilir. */
     fun canRemoveRequest(status: String?): Boolean = status == RequestStatus.OPEN

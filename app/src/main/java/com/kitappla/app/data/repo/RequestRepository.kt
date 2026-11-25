@@ -47,6 +47,8 @@ class RequestRepository @Inject constructor(
             if (it is ApiResult.Success) cache.removePrefix(DONATION_CACHE_PREFIX)
         }
 
+    suspend fun cancelFulfillment(id: Long): ApiResult<Unit> = safeUnitCall { api.cancelFulfillment(id) }
+
     suspend fun shipRequest(id: Long): ApiResult<Unit> = safeUnitCall { api.shipRequest(id) }
 
     suspend fun arrangeMeeting(id: Long, body: ArrangeMeetingBody): ApiResult<Unit> =
