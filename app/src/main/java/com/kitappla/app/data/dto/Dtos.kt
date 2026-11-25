@@ -43,6 +43,10 @@ data class ApiErrorDto(
     val error: String? = null,
     /** Makinece okunur hata kodu; ör. e-postası doğrulanmamış üyenin işlemi reddedilince `EMAIL_NOT_VERIFIED`. */
     val code: String? = null,
+    val message: String? = null,
+    val path: String? = null,
+    val timestamp: String? = null,
+    val details: Map<String, String>? = null,
 )
 
 @Serializable

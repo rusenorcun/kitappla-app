@@ -60,4 +60,35 @@ class DtoParsingTest {
         val text = json.encodeToString(LoginRequest.serializer(), LoginRequest("a@b.com", "sifre"))
         assertEquals("""{"email":"a@b.com","password":"sifre"}""", text)
     }
+
+    @Test
+    fun apiErrorDtoParsesCompleteBackendError() {
+        val text = """
+            {
+              "error": "Geçersiz istek.",
+              "message": "Geçersiz istek.",
+              "code": "VALIDATION_ERROR",
+              "path": "/api/v1/requests",
+              "timestamp": "2026-10-04T02:00:00Z",
+              "details": {"title": "Başlık zorunludur."}
+            }
+        """.trimIndent()
+        val dto = json.decodeFromString(ApiErrorDto.serializer(), text)
+        assertEquals("Geçersiz istek.", dto.error)
+        assertEquals("Geçersiz istek.", dto.message)
+        assertEquals("VALIDATION_ERROR", dto.code)
+        assertEquals("/api/v1/requests", dto.path)
+        assertEquals("2026-10-04T02:00:00Z", dto.timestamp)
+        assertEquals("Başlık zorunludur.", dto.details?.get("title"))
+    }
+
+    @Test
+    fun apiErrorDtoParsesMinimalErrorAndIgnoresUnknownKeys() {
+        val text = """{"error":"Kayıt bulunamadı.","code":"NOT_FOUND","extraField":"bilinmeyen"}"""
+        val dto = json.decodeFromString(ApiErrorDto.serializer(), text)
+        assertEquals("Kayıt bulunamadı.", dto.error)
+        assertEquals("NOT_FOUND", dto.code)
+        assertNull(dto.message)
+        assertNull(dto.details)
+    }
 }

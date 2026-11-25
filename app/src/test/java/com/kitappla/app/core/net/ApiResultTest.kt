@@ -25,6 +25,31 @@ class ApiResultTest {
     }
 
     @Test
+    fun serverErrorMessageWithCodeAndDetailsIsUsed() = runTest {
+        val json = """{"error":"Doğrulama başarısız.","message":"Doğrulama başarısız.","code":"VALIDATION_ERROR","details":{"email":"Geçersiz"}}"""
+        val r = safeApiCall { errorResponse(400, json) }
+        assertEquals(ApiResult.Failure("Doğrulama başarısız.", 400), r)
+    }
+
+    @Test
+    fun messageFieldIsUsedWhenErrorFieldIsAbsent() = runTest {
+        val r = safeApiCall { errorResponse(400, """{"message":"Alternatif hata mesajı."}""") }
+        assertEquals(ApiResult.Failure("Alternatif hata mesajı.", 400), r)
+    }
+
+    @Test
+    fun emptyForbiddenBodyMapsToForbiddenMessage() = runTest {
+        val r = safeApiCall { errorResponse(403, "") }
+        assertEquals(ApiResult.Failure(ApiMessages.FORBIDDEN, 403), r)
+    }
+
+    @Test
+    fun emptyNotFoundBodyMapsToNotFoundMessage() = runTest {
+        val r = safeApiCall { errorResponse(404, "") }
+        assertEquals(ApiResult.Failure(ApiMessages.NOT_FOUND, 404), r)
+    }
+
+    @Test
     fun nonJsonServerErrorFallsBackToGenericMessage() = runTest {
         val r = safeApiCall { errorResponse(502, "<html>Bad Gateway</html>") }
         assertEquals(ApiResult.Failure(ApiMessages.SERVER_ERROR, 502), r)

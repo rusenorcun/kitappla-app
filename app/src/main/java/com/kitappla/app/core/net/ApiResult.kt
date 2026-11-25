@@ -36,9 +36,10 @@ sealed interface ApiResult<out T> {
 }
 
 internal fun errorMessage(raw: String?, code: Int): String {
-    val fromServer = raw?.let {
-        runCatching { KitapplaJson.instance.decodeFromString(ApiErrorDto.serializer(), it).error }.getOrNull()
+    val dto = raw?.let {
+        runCatching { KitapplaJson.instance.decodeFromString(ApiErrorDto.serializer(), it) }.getOrNull()
     }
+    val fromServer = dto?.error?.takeIf { it.isNotBlank() } ?: dto?.message?.takeIf { it.isNotBlank() }
     if (!fromServer.isNullOrBlank()) return fromServer
     return when {
         code == 401 -> ApiMessages.SESSION_EXPIRED
