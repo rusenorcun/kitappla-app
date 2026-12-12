@@ -18,6 +18,8 @@ import javax.inject.Inject
 
 data class KitapDetayState(
     val loading: Boolean = true,
+    /** Çekip yenileme sürerken true; içerik ekranda kalır (loading gibi tam ekran spinner'a dönmez). */
+    val refreshing: Boolean = false,
     val donation: DonationDto? = null,
     val error: String? = null,
     val currentUserId: Long? = null,
@@ -43,6 +45,18 @@ class KitapDetayViewModel @Inject constructor(
         val user = (sessionManager.state.value as? com.kitappla.app.core.session.SessionState.Member)?.user
         _state.value = _state.value.copy(currentUserId = user?.id)
         load()
+    }
+
+    /** Çekip yenileme: mevcut içerik görünür kalır; hata olursa mesaj gösterilir, ilan silinmez. */
+    fun refresh() {
+        if (_state.value.refreshing) return
+        viewModelScope.launch {
+            _state.value = _state.value.copy(refreshing = true)
+            when (val r = donationRepository.getDonation(donationId)) {
+                is ApiResult.Failure -> _state.value = _state.value.copy(refreshing = false, actionMessage = r.message)
+                is ApiResult.Success -> _state.value = _state.value.copy(refreshing = false, donation = r.value, error = null)
+            }
+        }
     }
 
     fun load() {

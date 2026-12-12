@@ -72,8 +72,8 @@ class AuthViewModel @Inject constructor(private val repo: AuthRepository) : View
             _form.value = AuthFormState(error = "Lütfen tüm alanları doldurun.")
             return
         }
-        if (newPassword.length < 6) {
-            _form.value = AuthFormState(error = "Şifre en az 6 karakter olmalıdır.")
+        passwordPolicyError(newPassword)?.let {
+            _form.value = AuthFormState(error = it)
             return
         }
         if (newPassword != confirmPassword) {

@@ -77,6 +77,7 @@ import com.kitappla.app.ui.screens.common.ButtonLabel
 import com.kitappla.app.ui.screens.common.CompactButtonPadding
 import com.kitappla.app.ui.screens.common.EmptyStateView
 import com.kitappla.app.ui.screens.common.ErrorStateView
+import com.kitappla.app.ui.screens.common.PullRefresh
 import com.kitappla.app.ui.screens.common.PriorityBadge
 import com.kitappla.app.ui.screens.common.ReportDialog
 import com.kitappla.app.ui.screens.common.StatusBadge
@@ -125,6 +126,7 @@ fun KitapDetayScreen(
         onReport = viewModel::report,
         onRetry = viewModel::load,
         onRequireLogin = onRequireLogin,
+        onRefresh = viewModel::refresh,
     )
 }
 
@@ -142,6 +144,7 @@ fun KitapDetayContent(
     onReport: (reason: String, note: String?) -> Unit,
     onRetry: () -> Unit,
     onRequireLogin: (() -> Unit)? = null,
+    onRefresh: () -> Unit = onRetry,
 ) {
     var showReportDialog by remember { mutableStateOf(false) }
     var confirmation by remember { mutableStateOf<Confirmation?>(null) }
@@ -179,19 +182,24 @@ fun KitapDetayContent(
             )
         },
     ) { padding ->
+        val hasContent = !state.loading && state.error == null && state.donation != null
+        PullRefresh(
+            loading = state.refreshing,
+            onRefresh = onRefresh,
+            modifier = Modifier.padding(padding),
+            scrollableContent = hasContent,
+        ) {
         when {
-            state.loading -> Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
+            state.loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator()
             }
             state.error != null -> ErrorStateView(
                 message = state.error,
                 onRetry = onRetry,
-                modifier = Modifier.padding(padding),
             )
             state.donation == null -> EmptyStateView(
                 title = "Bağış Bulunamadı",
                 message = "Bu ilan yayından kaldırılmış olabilir.",
-                modifier = Modifier.padding(padding),
             )
             else -> {
                 val donation = state.donation
@@ -201,7 +209,6 @@ fun KitapDetayContent(
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(padding)
                         .verticalScroll(rememberScrollState())
                         .padding(16.dp),
                 ) {
@@ -428,6 +435,7 @@ fun KitapDetayContent(
                     }
                 }
             }
+        }
         }
     }
 }

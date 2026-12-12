@@ -64,10 +64,14 @@ class CsrfInterceptorTest {
         assertEquals(3, server.requestCount)
     }
 
+    private fun csrfRejected() = MockResponse().setResponseCode(403).setBody(
+        """{"error":"x","message":"x","code":"CSRF_INVALID"}"""
+    )
+
     @Test
-    fun forbiddenRefreshesTokenAndRetriesOnce() {
+    fun csrfRejectionRefreshesTokenAndRetriesOnce() {
         server.enqueue(csrf("t1"))
-        server.enqueue(MockResponse().setResponseCode(403))
+        server.enqueue(csrfRejected())
         server.enqueue(csrf("t2"))
         server.enqueue(MockResponse().setResponseCode(200))
         assertEquals(200, post("/api/v1/donations").code)
@@ -78,13 +82,21 @@ class CsrfInterceptorTest {
     }
 
     @Test
-    fun secondForbiddenIsReturnedAsIs() {
+    fun secondCsrfRejectionIsReturnedAsIs() {
         server.enqueue(csrf("t1"))
-        server.enqueue(MockResponse().setResponseCode(403))
+        server.enqueue(csrfRejected())
         server.enqueue(csrf("t2"))
-        server.enqueue(MockResponse().setResponseCode(403))
+        server.enqueue(csrfRejected())
         assertEquals(403, post("/api/v1/donations").code)
         assertEquals(4, server.requestCount)
+    }
+
+    @Test
+    fun businessForbiddenIsNotRetried() {
+        server.enqueue(csrf("t1"))
+        server.enqueue(MockResponse().setResponseCode(403).setBody("""{"error":"x","code":"FORBIDDEN"}"""))
+        assertEquals(403, post("/api/v1/donations").code)
+        assertEquals(2, server.requestCount)
     }
 
     @Test

@@ -4,6 +4,7 @@ import android.content.Context
 import com.kitappla.app.BuildConfig
 import com.kitappla.app.core.net.CookiePersistence
 import com.kitappla.app.core.net.CsrfInterceptor
+import com.kitappla.app.core.net.DefaultHeadersInterceptor
 import com.kitappla.app.core.net.EmailNotVerifiedInterceptor
 import com.kitappla.app.core.net.EmailVerificationNotice
 import com.kitappla.app.core.net.EncryptedCookiePersistence
@@ -54,6 +55,8 @@ object NetworkModule {
             .addInterceptor(CsrfInterceptor(baseUrl))
             .addInterceptor(UnauthorizedInterceptor { session.onUnauthorized() })
             .addInterceptor(EmailNotVerifiedInterceptor { emailVerificationNotice.report() })
+            // En içte: CSRF jeton isteği ve yeniden denemeler dahil her çağrı bu başlıkları taşır.
+            .addInterceptor(DefaultHeadersInterceptor("Kitappla-Android/${BuildConfig.VERSION_NAME} (Android ${android.os.Build.VERSION.SDK_INT})"))
             // Bağlantı yoksa/sunucu yanıtsızsa ekranlar sonsuza dek "yükleniyor"da kalmasın. callTimeout, yavaş
             // damlayan yanıtlar dahil tüm çağrıyı sınırlar (giriş gibi iptal edilemez hatların da üst sınırıdır).
             .connectTimeout(10, TimeUnit.SECONDS)

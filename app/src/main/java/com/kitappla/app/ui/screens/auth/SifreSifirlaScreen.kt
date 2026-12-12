@@ -48,7 +48,14 @@ import com.kitappla.app.ui.screens.common.HeroTone
 import com.kitappla.app.ui.screens.common.StatusHero
 import com.kitappla.app.ui.theme.KitapplaTheme
 
-const val MIN_PASSWORD_LENGTH = 6
+const val MIN_PASSWORD_LENGTH = 8
+
+/** Sunucudaki parola politikasıyla aynı: en az 8 karakter, en az bir harf ve bir rakam. */
+fun passwordPolicyError(password: String): String? = when {
+    password.length < MIN_PASSWORD_LENGTH -> "Şifre en az $MIN_PASSWORD_LENGTH karakter olmalıdır."
+    password.none { it.isLetter() } || password.none { it.isDigit() } -> "Şifre en az bir harf ve bir rakam içermelidir."
+    else -> null
+}
 
 /**
  * Yeni şifre belirleme. E-postadaki bağlantıdan (`kitappla://sifre-sifirla?token=…`) gelindiyse jeton hazırdır ve
@@ -180,6 +187,7 @@ fun SifreSifirlaScreen(
 private fun PasswordRules(password: String, confirm: String) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         PasswordRule("En az $MIN_PASSWORD_LENGTH karakter", password.length >= MIN_PASSWORD_LENGTH)
+        PasswordRule("En az bir harf ve bir rakam", password.any { it.isLetter() } && password.any { it.isDigit() })
         PasswordRule("Şifreler eşleşiyor", confirm.isNotEmpty() && password == confirm)
     }
 }
